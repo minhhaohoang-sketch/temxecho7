@@ -12768,7 +12768,7 @@ function flush(){
   });
 }
 function adminAutoUnlock(){
-  if(meta.admin&&cfg.key&&!LS.get('mlock',0)&&!(pin&&isAdm)){
+  if(meta.admin&&cfg.key&&!LS.get('mlock',0)&&pin!==cfg.key){
     pin=cfg.key;who='Người quản lý';isAdm=true;
     sessionStorage.setItem('pin',pin);sessionStorage.setItem('who',who);sessionStorage.setItem('adm','1');
     LS.set('pin',pin);LS.set('who',who);LS.set('adm','1');
@@ -13405,7 +13405,7 @@ $('#sAdm').addEventListener('click',function(){show('adm')});
 
 /* ---------- quản trị (người quản lý) ---------- */
 var adId=null;
-function adm(action,data){return post(action,data,pin,cfg.cho||'')}
+function adm(action,data){return post(action,data,meta.admin?cfg.key:pin,cfg.cho||'')}
 function renderAdm(){
   if(!meta.admin){$('#adList').innerHTML='<div class="card muted">Máy này không dùng khóa của người quản lý.</div>';return}
   if(!$('#adForm').hidden)return;
