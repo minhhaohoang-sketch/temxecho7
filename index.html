@@ -13696,7 +13696,7 @@ function segComps(m,w,h){
   return {lab:lab,comps:comps.filter(function(c){
     var bw=c.x1-c.x0+1,bh=c.y1-c.y0+1,lo=Math.min(bw,bh),hi=Math.max(bw,bh),fill=c.a/(bw*bh);
     if(bw>=w*0.35||bh>=h*0.35||c.a<6||lo<2)return false;
-    if(bw<=bh*0.95&&bh>=h*0.05)return true; /* chữ số hoặc một thanh đứng */
+    if(bw<=bh*1.4&&bh>=h*0.05)return true; /* chữ số hoặc một thanh đứng */
     if(hi>=lo*1.7&&fill>=0.6)return true; /* thanh ngang */
     if(hi<=h*0.05&&fill>=0.5){c.dot=true;return true} /* chấm thập phân */
     return false;
@@ -14207,11 +14207,11 @@ var dnImp=null;
 function dnImportUI(){
   var u=dnU(),pre=dn.d.tienTo||suggestPrefix(meta.cho?meta.cho.ten:'');
   dnImp=null;
-  dnModal('<b style="font-size:18px">Nhập danh sách sạp</b>'
-    +'<div class="muted" style="margin-top:4px">Cột: STT, Mã KH, Tên khách hàng, Số điện thoại, Địa chỉ, Chỉ số cũ. Mã chưa có tiền tố sẽ tự thêm <b>'+esc(pre)+'-</b>. Sạp đã có thì cập nhật tên, SĐT, địa chỉ (số đã đọc được giữ nguyên).</div>'
+  dnModal('<b style="font-size:18px">Nhập danh sách khách '+u.ten.toLowerCase()+'</b>'
+    +'<div class="muted" style="margin-top:4px">Danh sách riêng của '+u.ten.toLowerCase()+'. Cột: STT, Mã KH, Tên khách hàng, Số điện thoại, Địa chỉ, Chỉ số cũ ('+u.unit+'). Mã chưa có tiền tố sẽ tự thêm <b>'+esc(pre)+'-</b>. Sạp đã có thì cập nhật tên, SĐT, địa chỉ (số đã đọc được giữ nguyên).</div>'
     +'<label>Chọn file Excel (.xlsx) hoặc .csv</label><input type="file" id="dnImpFile" accept=".xlsx,.csv,.txt,text/csv">'
     +'<label>Hoặc dán nội dung copy từ Excel</label><textarea id="dnImpTxt" placeholder="Bôi đen các ô trong Excel, Ctrl+C rồi dán vào đây"></textarea>'
-    +'<label>"Chỉ số cũ" trong danh sách là của</label><select id="dnImpLoai" style="width:100%;padding:10px;border-radius:10px;border:1px solid #94a3b8"><option value="dien"'+(dn.loai==='dien'?' selected':'')+'>Điện (kWh)</option><option value="nuoc"'+(dn.loai==='nuoc'?' selected':'')+'>Nước (m³)</option></select>'
+    +'<input type="hidden" id="dnImpLoai" value="'+dn.loai+'">'
     +'<div class="muted" id="dnImpMsg" style="margin:8px 0"></div>'
     +'<div class="flex"><button class="btn sec" data-dnx="close">Hủy</button><button class="btn sec" data-dnx="impread">Đọc thử</button><button class="btn green" data-dnx="impok" disabled id="dnImpOk">Nhập</button></div>');
 }
