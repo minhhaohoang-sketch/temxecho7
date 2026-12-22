@@ -32,7 +32,8 @@ nav button span{font-size:20px;line-height:1}
 nav button.on{color:#0369a1;font-weight:700}
 nav button i{font-style:normal;color:#dc2626;font-weight:700}
 button,input,select,textarea{font:inherit}
-input[type=text],input[type=search],input[type=date],input[type=number],input[type=password],input[type=tel],textarea{width:100%;padding:12px;border:1px solid #94a3b8;border-radius:10px;background:#fff}
+input.pw{-webkit-text-security:disc;text-security:disc}
+input[type=text],input[type=search],input[type=date],input[type=number],input[type=password],input[type=tel],input.pw,textarea{width:100%;padding:12px;border:1px solid #94a3b8;border-radius:10px;background:#fff}
 textarea{min-height:84px}
 label{display:block;font-size:13px;color:#475569;margin:10px 0 4px}
 .btn{display:inline-block;text-align:center;text-decoration:none;border:0;border-radius:10px;padding:12px 16px;background:#0369a1;color:#fff;font-weight:600}
@@ -137,7 +138,7 @@ code{background:#e2e8f0;padding:1px 5px;border-radius:5px;font-size:13px;word-br
       <div class="flex" style="margin-top:18px"><button id="wBtn" class="btn">Quản trị</button></div>
       <div id="wForm" hidden style="text-align:left">
         <label>Link Apps Script (kết thúc bằng /exec)</label><input id="wUrl" type="text" autocomplete="off" autocapitalize="off">
-        <label>Mã quản lý</label><input id="wKey" type="password" autocomplete="off">
+        <label>Mã quản lý</label><input id="wKey" type="text" class="pw" name="ma-ql" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore data-form-type="other">
         <div class="flex" style="margin-top:12px"><button id="wBack" class="btn sec" type="button">← Quay lại</button><button id="wOk" class="btn green">Vào</button></div>
         <div class="muted" id="wMsg" style="margin-top:8px"></div>
       </div>
@@ -152,7 +153,7 @@ code{background:#e2e8f0;padding:1px 5px;border-radius:5px;font-size:13px;word-br
     <div class="card" style="text-align:center;margin-top:40px">
       <div style="font-size:52px">🛒</div><b style="font-size:22px" id="lgTitle">QUẢN LÝ CHỢ</b>
       <div style="text-align:left">
-        <label>Nhập PIN của bạn</label><input id="lgPin" type="password" autocomplete="off">
+        <label>Nhập PIN của bạn</label><input id="lgPin" type="text" class="pw" name="ma-pin" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore data-form-type="other">
         <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="lgRem" checked style="width:20px;height:20px"> Nhớ PIN trên máy này</label>
         <div class="flex" style="margin-top:12px"><button id="lgOk" class="btn green">Vào</button></div>
         <div class="muted" id="lgMsg" style="margin-top:8px"></div>
@@ -264,7 +265,7 @@ code{background:#e2e8f0;padding:1px 5px;border-radius:5px;font-size:13px;word-br
     <div class="card" id="sConnBox" hidden>
       <b>Kết nối Google Sheet</b>
       <label>Đường link Apps Script (kết thúc bằng /exec)</label><input id="sUrl" type="text" autocomplete="off" autocapitalize="off">
-      <label>Mã (mã của chợ, hoặc mã quản lý)</label><input id="sKey" type="password" autocomplete="off">
+      <label>Mã (mã của chợ, hoặc mã quản lý)</label><input id="sKey" type="text" class="pw" name="ma-khoa" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore data-form-type="other">
       <div class="flex" style="margin-top:10px"><button id="sSave" class="btn">Lưu và đồng bộ</button></div>
       <div class="muted" id="sInfo" style="margin-top:8px"></div>
     </div>
@@ -13263,7 +13264,7 @@ function renderLock(view){
   if(needLock(view)){
     ct.hidden=true;box.hidden=false;
     if(!box.firstChild){
-      box.innerHTML='<div class="card"><b>'+(view==='adm'?'Nhập mã quản lý để vào Quản trị':view==='money'?'Nhập PIN để xem thu tiền':'Nhập PIN để tạo tem')+'</b><label>'+(view==='adm'?'Mã quản lý':'PIN (hoặc mã quản lý)')+'</label><input type="password" '+(view==='adm'?'':'inputmode="numeric" ')+'class="pinin" autocomplete="off">'
+      box.innerHTML='<div class="card"><b>'+(view==='adm'?'Nhập mã quản lý để vào Quản trị':view==='money'?'Nhập PIN để xem thu tiền':'Nhập PIN để tạo tem')+'</b><label>'+(view==='adm'?'Mã quản lý':'PIN (hoặc mã quản lý)')+'</label><input type="text" '+(view==='adm'?'':'inputmode="numeric" ')+'class="pinin pw" name="ma-xn" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore data-form-type="other">'
         +'<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" class="pinrem" style="width:20px;height:20px"> Nhớ PIN trên máy này</label>'
         +'<div class="flex" style="margin-top:10px"><button class="btn pinok">Mở khóa</button></div><div class="muted pinmsg" style="margin-top:6px"></div></div>';
       box.querySelector('.pinok').addEventListener('click',function(){unlock(box)});
@@ -14541,7 +14542,7 @@ function whoRender(){
     h+='<button class="btn sec" style="width:100%;margin-top:8px" data-w="back">← Quay lại</button>';
   }else{
     h+='<div style="text-align:center;margin:16px 0 8px;font-size:17px">Bạn hãy nhập mật khẩu của bạn ở đây</div>'
-      +'<input id="whPin" type="password" autocomplete="off" autocapitalize="off" style="font-size:22px;text-align:center;letter-spacing:2px">'
+      +'<input id="whPin" type="text" class="pw" name="ma-vao" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore data-form-type="other" style="font-size:22px;text-align:center;letter-spacing:2px">'
       +'<label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="whRem" checked style="width:20px;height:20px"> Nhớ trên máy này</label>'
       +'<button class="btn green" data-w="go" style="width:100%;margin-top:12px;padding:16px;font-size:18px">Vào</button><div class="muted" id="whMsg" style="margin-top:8px;text-align:center"></div>';
   }
