@@ -1,7 +1,7 @@
 // Lưu bản trang vào máy để mở lại được khi mất mạng
-const C = 'tem-xe-cho-v1';
+const C = 'quan-ly-cho-v3';
 self.addEventListener('install', function (e) {
-  e.waitUntil(caches.open(C).then(function (c) { return c.addAll(['./', './index.html']); }).catch(function () {}));
+  e.waitUntil(caches.open(C).then(function (c) { return c.addAll(['./', './index.html', './manifest.webmanifest', './icon-192.png']); }).catch(function () {}));
   self.skipWaiting();
 });
 self.addEventListener('activate', function (e) { e.waitUntil(self.clients.claim()); });
