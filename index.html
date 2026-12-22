@@ -26,6 +26,9 @@ main{flex:1;overflow:auto;padding:12px;padding-bottom:84px}
 nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #cbd5e1;display:flex;padding-bottom:env(safe-area-inset-bottom)}
 nav button{flex:1;border:0;background:none;padding:10px 0;font-size:11px;color:#475569;display:flex;flex-direction:column;align-items:center;gap:2px}
 nav button span{font-size:20px;line-height:1}
+.tile{display:flex;align-items:center;gap:16px;width:100%;border:0;border-radius:18px;padding:22px 20px;margin:0 0 14px;font-size:22px;font-weight:800;color:#fff;text-align:left;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.tile span{font-size:42px;line-height:1}
+.tile small{display:block;font-size:13px;font-weight:500;opacity:.9;margin-top:2px}
 nav button.on{color:#0369a1;font-weight:700}
 nav button i{font-style:normal;color:#dc2626;font-weight:700}
 button,input,select,textarea{font:inherit}
@@ -141,7 +144,8 @@ code{background:#e2e8f0;padding:1px 5px;border-radius:5px;font-size:13px;word-br
   </section>
 
   <!-- QUÉT -->
-  <section id="v-scan" class="view on">
+  <section id="v-home" class="view"><div id="homeBox"></div></section>
+  <section id="v-scan" class="view">
     <div class="cam"><video id="vid" playsinline muted autoplay></video><div class="reticle"></div><div id="camMsg"></div></div>
     <div id="res" class="res">Đưa mã QR vào khung để quét</div>
     <div class="card">
@@ -291,13 +295,13 @@ code{background:#e2e8f0;padding:1px 5px;border-radius:5px;font-size:13px;word-br
   </section>
 </main>
 <nav>
-  <button data-v="scan" class="on"><span>📷</span>Quét</button>
-  <button data-v="dn"><span>⚡</span>Chốt số</button>
-  <button data-v="rem"><span>📋</span>Danh sách <i id="rBadge"></i></button>
-  <button data-v="make"><span>➕</span>Tạo tem</button>
-  <button data-v="queue"><span>🖨</span>Chờ in <i id="qBadge"></i></button>
-  <button data-v="money"><span>💰</span>Thu tiền</button>
-  <button data-v="set"><span>⚙️</span>Cài đặt</button>
+  <button data-v="home" data-m="*"><span>🏠</span>Trang chủ</button>
+  <button data-v="scan" data-m="tem" class="on"><span>📷</span>Quét</button>
+  <button data-v="dn" data-m="dien nuoc"><span>📝</span>Chốt số</button>
+  <button data-v="rem" data-m="tem"><span>📋</span>Danh sách <i id="rBadge"></i></button>
+  <button data-v="make" data-m="tem"><span>➕</span>Tạo tem</button>
+  <button data-v="queue" data-m="tem"><span>🖨</span>Chờ in <i id="qBadge"></i></button>
+  <button data-v="money" data-m="tem"><span>💰</span>Thu tiền</button>
 </nav>
 <div id="dnModal" hidden><div id="dnMc"></div></div>
 <div id="toast"></div>
@@ -12766,7 +12770,7 @@ var pin=sessionStorage.getItem('pin')||LS.get('pin','')||'';
 var who=sessionStorage.getItem('who')||LS.get('who','')||'';
 var isAdm=(sessionStorage.getItem('adm')||LS.get('adm',''))==='1';
 var net={ok:null,at:0,skew:0};
-var curView='scan';
+var curView='home',mod='';
 function S(){var c=meta.cho||{};return {ten:c.ten||'',mauCon:c.mauCon||DEF_CON,mauHomNay:c.mauHomNay||DEF_HOM,mauHet:c.mauHet||DEF_HET,mocNhac:c.mocNhac!=null?c.mocNhac:3,mocHet:c.mocHet||30,coMa:c.coMa||70}}
 function saveDb(){LS.set(dbKey(),db)}
 function savePending(){LS.set('pending',pending)}
@@ -12838,12 +12842,30 @@ function setChip(){
   if(net.ok){c.className=Math.abs(net.skew)>12*36e5?'err':'ok';c.textContent=Math.abs(net.skew)>12*36e5?'Giờ máy bị lệch!':('Đã đồng bộ '+nowHM(net.at)+extra);return}
   c.className='off';c.textContent='Đang kết nối…'+extra;
 }
+var MODS={dien:{ten:'Điện',icon:'⚡',mau:'#d97706',mo:'Chốt số, danh sách sạp, xuất Excel'},nuoc:{ten:'Nước',icon:'💧',mau:'#0284c7',mo:'Chốt số, danh sách sạp, xuất Excel'},tem:{ten:'Tem xe',icon:'🅿️',mau:'#16a34a',mo:'Quét tem, tạo tem, thu tiền'}};
+function homeRender(){
+  var h='<div class="muted" style="text-align:center;margin:4px 0 14px">Chọn mục cần làm</div>';
+  Object.keys(MODS).forEach(function(k){var m=MODS[k];h+='<button class="tile" style="background:'+m.mau+'" data-mod="'+k+'"><span>'+m.icon+'</span><div>'+m.ten+'<small>'+m.mo+'</small></div></button>'});
+  h+='<button class="tile" style="background:#475569" data-mod="set"><span>⚙️</span><div>Cài đặt<small>Đổi chợ, tài khoản, đăng xuất</small></div></button>';
+  $('#homeBox').innerHTML=h;
+}
+$('#homeBox').addEventListener('click',function(e){
+  var b=e.target.closest('[data-mod]');if(!b)return;var k=b.getAttribute('data-mod');
+  if(k==='set')show('set');
+  else if(k==='tem')show('scan');
+  else{dn.loai=k;dn.pick=false;dn.d=null;show('dn')}
+});
 function renderHeader(){
   $('#ttl').textContent=meta.cho&&meta.cho.ten?'🛒 '+meta.cho.ten:'🛒 QUẢN LÝ CHỢ';
   var sel=$('#choSel');
-  $('nav').style.display=(!cfg.url||!cfg.key||needLogin())?'none':'';
-  $$('nav button[data-v=make],nav button[data-v=queue]').forEach(function(b){b.style.display=meta.viewer||meta.role==='bv'?'none':''});
-  $$('nav button[data-v=money]').forEach(function(b){b.style.display=meta.role==='bv'?'none':''});
+  $('nav').style.display=(!cfg.url||!cfg.key||needLogin()||curView==='home')?'none':'';
+  $$('nav button').forEach(function(b){
+    var v=b.getAttribute('data-v'),m=(b.getAttribute('data-m')||'').split(' '),ok=m.indexOf('*')>=0||(mod&&m.indexOf(mod)>=0);
+    if(v==='home')ok=!!mod||curView==='set'||curView==='adm';
+    if((v==='make'||v==='queue')&&(meta.viewer||meta.role==='bv'))ok=false;
+    if(v==='money'&&meta.role==='bv')ok=false;
+    b.style.display=ok?'':'none';
+  });
   if(multi()&&meta.chos&&meta.chos.length){
     sel.hidden=false;
     sel.innerHTML='<option value="">— Chọn chợ —</option>'+meta.chos.map(function(c){return '<option value="'+esc(c.id)+'"'+(c.id===cfg.cho?' selected':'')+'>'+esc(c.ten)+'</option>'}).join('');
@@ -13495,7 +13517,7 @@ $('#adList').addEventListener('click',function(e){
   var act=b.getAttribute('data-ad'),id=b.getAttribute('data-id');
   if(act==='back'){show('set');return}
   if(act==='new'){openAdForm('new');return}
-  if(act==='open'){switchCho(id);show('scan');return}
+  if(act==='open'){switchCho(id);show('home');return}
   if(act==='edit'){openAdForm(id);return}
   if(act==='adminlink'){copyLink(location.href.split('#')[0]+'#'+ADMIN_WORD);return}
   if(act==='common'){copyLink(location.href.split('#')[0]);return}
@@ -13703,7 +13725,7 @@ function dnRows(){
 /* màn hình */
 function dnRender(){
   if(curView!=='dn')return;
-  $('#dnSw').innerHTML=Object.keys(DNL).map(function(k){return '<button class="chip'+(dn.loai===k?' on':'')+'" data-dnl="'+k+'">'+DNL[k].icon+' '+DNL[k].ten+'</button>'}).join('');
+  $('#dnSw').innerHTML='<div style="font-size:20px;font-weight:800;margin:2px 0">'+DNL[dn.loai].icon+' '+DNL[dn.loai].ten+'</div>';
   var info=$('#dnInfo'),u=dnU();
   if(!cfg.cho){info.innerHTML='<div class="card muted">'+(multi()?'Chọn chợ ở góc trên để chốt số.':'Chưa kết nối chợ.')+'</div>';$('#dnList').innerHTML='';$('#dnTot').textContent='';$('#dnFil').innerHTML='';return}
   if(!dn.d){info.innerHTML='<div class="card muted">'+(dn.loading?'Đang tải…':esc(dn.err||'Chưa có dữ liệu'))+'</div>';$('#dnList').innerHTML='';$('#dnTot').textContent='';$('#dnFil').innerHTML='';return}
@@ -14326,7 +14348,7 @@ function whoFinish(choId){
   sessionStorage.setItem('pin',pin);sessionStorage.setItem('who',who);sessionStorage.setItem('adm','');
   if(t.rem){LS.set('pin',pin);LS.set('who',who);LS.set('adm','')}
   wh.step='root';wh.tmp=null;dn.d=null;dnUse();
-  toast('Xin chào '+who);show('scan');sync();
+  toast('Xin chào '+who);show('home');sync();
 }
 $('#whoBox').addEventListener('click',function(e){
   var b=e.target.closest('[data-w]');if(!b)return;
@@ -14363,7 +14385,11 @@ $('#whoBox').addEventListener('click',function(e){
 function show(v){
   if(v==='login'&&cfg.key==='PIN')v='who';
   curView=v;
+  if(v==='home'||v==='set'||v==='adm')mod='';
+  else if(v==='dn')mod=dn.loai;
+  else if(['scan','rem','make','queue','money'].indexOf(v)>=0)mod='tem';
   if(v==='who')whoRender();
+  if(v==='home')homeRender();
   $('#chip').style.display=v==='who'?'none':'';
   $$('.view').forEach(function(s){s.classList.toggle('on',s.id==='v-'+v)});
   $$('nav button').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-v')===v||(v==='adm'&&b.getAttribute('data-v')==='set'))});
@@ -14377,7 +14403,7 @@ function show(v){
 $$('nav button').forEach(function(b){b.addEventListener('click',function(){show(b.getAttribute('data-v'))})});
 function renderAll(){
   if(needLogin()&&curView!=='login'&&curView!=='who'&&curView!=='welcome'){show('login');return}
-  if(!needLogin()&&(curView==='login'||curView==='who')){show('scan');return}
+  if(!needLogin()&&(curView==='login'||curView==='who')){show('home');return}
   setChip();renderHeader();
   if(curView==='dn')dnRender();
   renderLock('make');renderLock('queue');renderLock('money');renderLock('adm');
@@ -14405,7 +14431,7 @@ function doLogin(){
     if($('#lgRem').checked){LS.set('pin',pin);LS.set('who',who);LS.set('adm',isAdm?'1':'')}
     if(isAdm)LS.set('mlock',0);
     $('#lgPin').value='';msg.textContent='';
-    toast('Xin chào '+who);show('scan');sync();
+    toast('Xin chào '+who);show('home');sync();
   }).catch(function(){msg.textContent='Không kết nối được mạng để kiểm tra PIN.'});
 }
 $('#lgOk').addEventListener('click',doLogin);
@@ -14449,7 +14475,7 @@ window.addEventListener('online',sync);
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'){sync();if(curView==='scan')startCam('scan');else if(curView==='dn'&&dn.cam)startCam('dn')}else stopCam()});
 setInterval(function(){if(document.visibilityState==='visible')sync()},120000);
 if(DEFAULT_URL){$('#wUrl').hidden=true;if($('#wUrl').previousElementSibling)$('#wUrl').previousElementSibling.hidden=true}
-if(!cfg.url||!cfg.key){show('welcome')}else if(needLogin()){show('login')}else{show('scan')}
+if(!cfg.url||!cfg.key){show('welcome')}else if(needLogin()){show('login')}else{show('home')}
 dnqLoad().then(function(){sync()});
 })();
 </script>
